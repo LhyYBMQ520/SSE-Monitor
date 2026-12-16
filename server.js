@@ -15,14 +15,11 @@ const IS_SEA = Boolean(seaApi && seaApi.isSea());
 const app = express();
 const server = http.createServer(app);
 const INDEX_FILE = path.join(__dirname, 'index.html');
-const FONT_ASSET_DIR = path.join(__dirname, 'fontawesome-free-7.2.0-web');
+const FONT_ASSET_DIR = path.join(__dirname, 'fontawesome-free-7.3.1-web');
 const SEA_ASSETS = {
   index: 'index.html',
-  fontCss: 'fontawesome-free-7.2.0-web/css/all.min.css',
-  fontBrands: 'fontawesome-free-7.2.0-web/webfonts/fa-brands-400.woff2',
-  fontRegular: 'fontawesome-free-7.2.0-web/webfonts/fa-regular-400.woff2',
-  fontSolid: 'fontawesome-free-7.2.0-web/webfonts/fa-solid-900.woff2',
-  fontV4: 'fontawesome-free-7.2.0-web/webfonts/fa-v4compatibility.woff2'
+  fontCss: 'fontawesome-free-7.3.1-web/css/all.min.css',
+  fontSolid: 'fontawesome-free-7.3.1-web/webfonts/fa-solid-900.woff2'
 };
 const TIME_INTERVAL_MS = 1000;
 const SYSTEM_INTERVAL_MS = 2000;
@@ -56,23 +53,14 @@ app.use((req, res, next) => {
 
 // 仅公开页面需要的图标资源，避免将服务端源码和项目配置暴露为静态文件。
 if (IS_SEA) {
-  app.get('/fontawesome-free-7.2.0-web/css/all.min.css', (req, res) => {
+  app.get('/fontawesome-free-7.3.1-web/css/all.min.css', (req, res) => {
     sendSeaAsset(res, 'fontCss', 'text/css');
   });
-  app.get('/fontawesome-free-7.2.0-web/webfonts/fa-brands-400.woff2', (req, res) => {
-    sendSeaAsset(res, 'fontBrands', 'font/woff2');
-  });
-  app.get('/fontawesome-free-7.2.0-web/webfonts/fa-regular-400.woff2', (req, res) => {
-    sendSeaAsset(res, 'fontRegular', 'font/woff2');
-  });
-  app.get('/fontawesome-free-7.2.0-web/webfonts/fa-solid-900.woff2', (req, res) => {
+  app.get('/fontawesome-free-7.3.1-web/webfonts/fa-solid-900.woff2', (req, res) => {
     sendSeaAsset(res, 'fontSolid', 'font/woff2');
   });
-  app.get('/fontawesome-free-7.2.0-web/webfonts/fa-v4compatibility.woff2', (req, res) => {
-    sendSeaAsset(res, 'fontV4', 'font/woff2');
-  });
 } else {
-  app.use('/fontawesome-free-7.2.0-web', express.static(FONT_ASSET_DIR, {
+  app.use('/fontawesome-free-7.3.1-web', express.static(FONT_ASSET_DIR, {
     dotfiles: 'deny',
     etag: true,
     immutable: true,
@@ -147,7 +135,12 @@ function stopTimeBroadcastIfIdle() {
 }
 
 function broadcastTime() {
-  const payload = { serverTime: new Date().toISOString() };
+  const now = new Date();
+  const payload = {
+    serverTime: now.toISOString(),
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    utcOffsetMinutes: -now.getTimezoneOffset()
+  };
   for (const client of timeClients) {
     if (!writeSse(client, payload)) timeClients.delete(client);
   }

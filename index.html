@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SSE 实时监控</title>
   <!-- 引入 Font Awesome 图标库 -->
-  <link rel="stylesheet" type="text/css" href="fontawesome-free-7.2.0-web/css/all.min.css">
+  <link rel="stylesheet" type="text/css" href="fontawesome-free-7.3.1-web/css/all.min.css">
   <style>
     /* 全局样式重置：消除默认边距、内边距，统一盒模型 */
     * {
@@ -38,7 +38,7 @@
     body {
       min-width: 0;
       min-height: 100vh;
-      padding: 32px;
+      padding: 24px 32px 12px;
       background: #eef1f4;
       color: var(--text);
     }
@@ -53,7 +53,7 @@
     .page-header {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
+      align-items: center;
       justify-content: center;
       gap: 12px;
       margin-bottom: 24px;
@@ -107,6 +107,57 @@
       font-size: 14px;
       color: var(--text-muted);
       margin-bottom: 8px;
+    }
+
+    .clock-heading {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+      margin-bottom: 8px;
+    }
+
+    .clock-heading .label { margin: 0; }
+
+    .zone-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .zone-switch input {
+      appearance: none;
+      margin: 0;
+      width: 30px;
+      height: 18px;
+      padding: 3px;
+      border-radius: 10px;
+      background: #8492a6;
+      cursor: pointer;
+    }
+
+    .zone-switch input::before {
+      content: "";
+      display: block;
+      width: 12px;
+      height: 12px;
+      background: white;
+      border-radius: 50%;
+    }
+
+    .zone-switch input:checked { background: var(--accent); }
+    .zone-switch input:checked::before { transform: translateX(12px); }
+    .zone-switch input:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+    #serverZone {
+      margin-top: 5px;
+      font-size: 13px;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
     }
 
     /* 时间数值样式（大号加粗） */
@@ -233,6 +284,64 @@
         min-height: 0;
       }
     }
+
+    .header-meta {
+      display: grid;
+      gap: 5px;
+      text-align: left;
+      font-size: 12px;
+      line-height: 1;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .github-link {
+      position: absolute;
+      top: 22px;
+      right: 24px;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .github-link:hover {
+      background: var(--text);
+      color: var(--surface);
+    }
+
+    .github-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 600px) {
+      .page-header {
+        padding-right: 46px;
+        justify-content: flex-start;
+        gap: 8px;
+      }
+
+      .github-link {
+        top: 14px;
+        right: 12px;
+      }
+
+      h1 { font-size: clamp(18px, 5vw, 24px); }
+    }
+
+    @media (max-width: 420px) {
+      .header-meta {
+        display: flex;
+        gap: 12px;
+        flex-basis: 100%;
+        align-items: center;
+      }
+    }
   </style>
 </head>
 
@@ -241,18 +350,35 @@
   <div class="container">
     <header class="page-header">
       <h1><i class="fa-solid fa-chart-line"></i> SSE 实时系统监控</h1>
-      <div class="header-delay" aria-label="连接延迟">
-        <i class="fa-solid fa-stopwatch"></i>
-        <span>延迟</span>
-        <span id="delay" class="delay">-</span>
+      <div class="header-meta">
+        <span>v2026.12.16</span>
+        <div class="header-delay" aria-label="连接延迟">
+          <i class="fa-solid fa-stopwatch"></i>
+          <span>延迟</span>
+          <span id="delay" class="delay">-</span>
+        </div>
       </div>
+      <a class="github-link" href="https://github.com/LhyYBMQ520/SSE-Monitor"
+         target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开 SSE-Monitor 的 GitHub 仓库"
+         title="SSE-Monitor · GitHub">
+        <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
     </header>
 
     <div class="time-grid">
       <!-- 后端系统时间展示模块 -->
       <div class="time-box">
-        <div class="label"><i class="fa-solid fa-satellite-dish"></i> 后端系统时间</div>
+        <div class="clock-heading">
+          <div class="label"><i class="fa-solid fa-satellite-dish"></i> 后端系统时间</div>
+          <label class="zone-switch">
+            <input type="checkbox" role="switch" id="followServerZone" checked>
+            跟随后端系统时区
+          </label>
+        </div>
         <div id="serverTime" class="time">-</div>
+        <div id="serverZone" hidden></div>
       </div>
 
       <!-- 前端本地时间展示模块 -->
@@ -446,6 +572,48 @@
       }
     });
 
+    const followServerZone = document.getElementById('followServerZone');
+    const serverZoneEl = document.getElementById('serverZone');
+    const zonePreference = 'sse-monitor.followServerZone';
+    let lastTime = null;
+
+    try {
+      followServerZone.checked = localStorage.getItem(zonePreference) !== 'false';
+    } catch { /* 禁用本地存储时仍可切换 */ }
+
+    function renderServerTime() {
+      if (!lastTime) return;
+      const { serverTime, timeZone, utcOffsetMinutes } = lastTime;
+      const follow = followServerZone.checked;
+      serverZoneEl.hidden = !follow;
+      const date = new Date(serverTime);
+      if (follow) {
+        if (!Number.isInteger(utcOffsetMinutes)) {
+          serverZoneEl.textContent = '后端未提供时区，按本机时区显示';
+        } else {
+          // 采用后端在该时刻的实际偏移，避免浏览器时区数据差异。
+          date.setUTCMinutes(date.getUTCMinutes() + utcOffsetMinutes);
+          const minutes = Math.abs(utcOffsetMinutes);
+          const hours = String(Math.floor(minutes / 60)).padStart(2, '0');
+          const mins = String(minutes % 60).padStart(2, '0');
+          const offset = `UTC${utcOffsetMinutes < 0 ? '-' : '+'}${hours}:${mins}`;
+          serverZoneEl.textContent = timeZone ? `${timeZone} (${offset})` : offset;
+        }
+      }
+      serverTimeEl.textContent = date.toLocaleString('zh-CN', {
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+        timeZone: follow && Number.isInteger(utcOffsetMinutes) ? 'UTC' : undefined
+      });
+    }
+
+    followServerZone.addEventListener('change', () => {
+      renderServerTime();
+      try {
+        localStorage.setItem(zonePreference, String(followServerZone.checked));
+      } catch { /* 仅保留本次页面的选择 */ }
+    });
+
     // 功能3：SSE 连接 - 接收后端实时时间
     // 建立长连接，接收服务器推送的时间
     function connectSSE() {
@@ -461,11 +629,8 @@
       sse.onmessage = (e) => {
         try {
           const data = JSON.parse(e.data);
-          const t = new Date(data.serverTime);
-          serverTimeEl.textContent = t.toLocaleString('zh-CN', {
-            year: 'numeric', month: '2-digit', day: '2-digit',
-            hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-          });
+          lastTime = data;
+          renderServerTime();
         } catch (err) { }
       };
 
